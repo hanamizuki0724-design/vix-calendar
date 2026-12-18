@@ -93,6 +93,11 @@ jobs:
         if: steps.changes.outputs.publish == 'true'
       - run: pnpm build
         if: steps.changes.outputs.publish == 'true'
+      - name: 公開用メモ同期の設定を反映
+        if: steps.changes.outputs.publish == 'true'
+        env:
+          FIREBASE_MEMO_WEB_CONFIG: ${{ vars.FIREBASE_MEMO_WEB_CONFIG }}
+        run: node scripts/configure-published-memos.ts
       - uses: actions/upload-pages-artifact@v4
         if: steps.changes.outputs.publish == 'true'
         with:

@@ -75,7 +75,12 @@ export const driveScope = 'https://www.googleapis.com/auth/drive.appdata'
 const api = 'https://www.googleapis.com/drive/v3'
 const prefix = 'vix-memos-v1-'
 export class DriveFailure extends Error {
-  constructor(public status: number) { super('Google Drive に接続できません') }
+  readonly status: number
+
+  constructor(status: number) {
+    super('Google Drive に接続できません')
+    this.status=status
+  }
 }
 export function privateDrive(token: string, fetcher: typeof fetch = fetch) {
   async function call(url: string, init?: RequestInit) {
