@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f5fc">
+    <title>VIXカレンダー</title>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <header class="site-title"><h1>VIXカレンダー</h1><span>日本時間</span></header>
+    <main>
+      <section id="calendar" class="panel calendar" aria-labelledby="next-expiry">
+        <div class="heading"><h2 id="next-expiry"></h2></div>
+        <p id="expiry-list"></p>
+        <div class="navigation">
+          <button id="prev" type="button">前の月</button>
+          <button id="current" type="button">今月へ</button>
+          <button id="next" type="button">次の月</button>
+        </div>
+        <ul class="legend" aria-label="カレンダーの凡例">
+          <li><i class="dot today"></i>今日</li><li><i class="dot expiry"></i>満期日</li>
+          <li><i class="dot range"></i>満期まで</li><li><i class="dot note"></i>メモ</li>
+          <li><span aria-hidden="true">🌕 </span>満月</li><li><span aria-hidden="true">🌑 </span>新月</li>
+          <li><i class="retrograde-line" aria-hidden="true"></i>水星逆行</li>
+        </ul>
+        <div id="months"></div>
+        <div class="details">
+          <h3 id="selected" aria-live="polite"></h3>
+          <div id="day-events"></div>
+          <label for="memo">この日のメモ</label>
+          <textarea id="memo" rows="3" maxlength="5000"></textarea>
+          <div class="actions">
+            <button id="save" type="button">メモを保存</button>
+            <button id="delete" type="button">削除</button>
+            <button id="undo" type="button">削除を取り消す</button>
+          </div>
+          <p id="memo-status" role="status"></p>
+          <div class="actions">
+            <button id="memo-sync-connect" type="button" hidden>Googleでメモを同期</button>
+            <button id="memo-sync-disconnect" type="button" hidden>メモの同期を停止</button>
+          </div>
+          <p id="memo-sync-status" role="status" class="footnote"></p>
+          <div class="actions">
+            <button id="export" type="button">メモを書き出す</button>
+            <button id="import" type="button">メモを読み込む</button>
+            <input id="file" type="file" accept=".json,application/json" hidden aria-label="読み込むメモのJSON">
+          </div>
+        </div>
+        <details class="custom"><summary>自分で期限を管理</summary>
+          <form id="custom-form" class="actions">
+            <label for="custom-date">期限の日付</label><input id="custom-date" type="date" min="1900-01-01" max="9999-12-31" required>
+            <button>期限を追加</button>
+          </form>
+          <ul id="custom-list"></ul><p id="custom-status" role="status"></p>
+        </details>
+        <p class="footnote">正確な最終取引日時は、IGの取引画面の清算情報で確認してください。</p>
+      </section>
+      <section class="panel sentiment" aria-labelledby="mood-heading">
+        <h2 id="mood-heading">Fear &amp; Greed <small>（米国株）</small></h2>
+        <div id="market"></div>
+      </section>
+      <section class="panel economy" aria-labelledby="events-heading">
+        <h2 id="events-heading">これからの経済指標</h2>
+        <p class="footnote">星はVIXの動きやすさを示す目安です。上がる・下がるの方向は示しません。</p>
+        <div class="actions" id="filters" role="group" aria-label="星で絞り込む">
+          <button type="button" data-stars="0">すべて</button>
+          <button type="button" data-stars="4">星4以上</button>
+          <button type="button" data-stars="5">星5だけ</button>
+        </div>
+        <ol class="event-list" id="upcoming"></ol>
+        <button id="show-all" type="button" aria-controls="upcoming">すべて見る</button>
+        <p id="checked" class="footnote"></p>
+        <p id="source-warning" class="footnote" role="status"></p>
+      </section>
+    </main>
+  </body>
+</html>

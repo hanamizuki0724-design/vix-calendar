@@ -1,0 +1,245 @@
+{
+  "events": [
+    {
+      "date": "2026-12-18",
+      "time": null,
+      "name": "日銀 金融政策決定会合の結果",
+      "source": "boj"
+    },
+    {
+      "date": "2026-12-23",
+      "time": "22:30",
+      "name": "米PCE物価(11月)",
+      "source": "bea"
+    },
+    {
+      "date": "2026-12-23",
+      "time": "22:30",
+      "name": "GDP確報(7-9月期)",
+      "source": "bea"
+    },
+    {
+      "date": "2026-12-31",
+      "time": "04:00",
+      "name": "FOMC議事要旨(12月会合)",
+      "source": "fed"
+    },
+    {
+      "date": "2027-01-06",
+      "time": "00:00",
+      "name": "ISM製造業景況指数(12月)",
+      "source": "ism"
+    },
+    {
+      "date": "2027-01-06",
+      "time": "00:00",
+      "name": "JOLTS求人件数(11月)",
+      "source": "bls"
+    },
+    {
+      "date": "2027-01-08",
+      "time": "00:00",
+      "name": "ISM非製造業景況指数(12月)",
+      "source": "ism"
+    },
+    {
+      "date": "2027-01-08",
+      "time": "22:30",
+      "name": "米雇用統計(12月)",
+      "source": "bls"
+    },
+    {
+      "date": "2027-01-13",
+      "time": "22:30",
+      "name": "米CPI 消費者物価(12月)",
+      "source": "bls"
+    },
+    {
+      "date": "2027-01-14",
+      "time": "22:30",
+      "name": "米PPI 生産者物価(12月)",
+      "source": "bls"
+    },
+    {
+      "date": "2027-01-15",
+      "time": "22:30",
+      "name": "米小売売上高(12月)",
+      "source": "census"
+    },
+    {
+      "date": "2027-01-22",
+      "time": null,
+      "name": "日銀 金融政策決定会合の結果",
+      "source": "boj"
+    },
+    {
+      "date": "2027-01-28",
+      "time": "04:00",
+      "name": "FOMC 政策金利の発表",
+      "source": "fed"
+    },
+    {
+      "date": "2027-01-28",
+      "time": "22:30",
+      "name": "米GDP速報(10-12月期)",
+      "source": "bea"
+    },
+    {
+      "date": "2027-01-28",
+      "time": "22:30",
+      "name": "PCE物価(12月)",
+      "source": "bea"
+    },
+    {
+      "date": "2027-02-02",
+      "time": "00:00",
+      "name": "ISM製造業景況指数(1月)",
+      "source": "ism"
+    },
+    {
+      "date": "2027-02-03",
+      "time": "00:00",
+      "name": "米JOLTS求人件数(12月)",
+      "source": "bls"
+    },
+    {
+      "date": "2027-02-04",
+      "time": "00:00",
+      "name": "ISM非製造業景況指数(1月)",
+      "source": "ism"
+    },
+    {
+      "date": "2027-02-05",
+      "time": "22:30",
+      "name": "米雇用統計(1月)",
+      "source": "bls"
+    },
+    {
+      "date": "2027-02-11",
+      "time": "22:30",
+      "name": "米CPI 消費者物価(1月)",
+      "source": "bls"
+    },
+    {
+      "date": "2027-02-12",
+      "time": "22:30",
+      "name": "米PPI 生産者物価(1月)",
+      "source": "bls"
+    },
+    {
+      "date": "2027-02-17",
+      "time": "22:30",
+      "name": "米小売売上高(1月)",
+      "source": "census"
+    },
+    {
+      "date": "2027-02-18",
+      "time": "04:00",
+      "name": "FOMC議事要旨(1月会合)",
+      "source": "fed"
+    },
+    {
+      "date": "2027-02-25",
+      "time": "22:30",
+      "name": "米PCE物価(1月)",
+      "source": "bea"
+    },
+    {
+      "date": "2027-02-25",
+      "time": "22:30",
+      "name": "GDP改定(10-12月期)",
+      "source": "bea"
+    },
+    {
+      "date": "2027-03-02",
+      "time": "00:00",
+      "name": "ISM製造業景況指数(2月)",
+      "source": "ism"
+    },
+    {
+      "date": "2027-03-04",
+      "time": "00:00",
+      "name": "ISM非製造業景況指数(2月)",
+      "source": "ism"
+    },
+    {
+      "date": "2027-03-05",
+      "time": "22:30",
+      "name": "米雇用統計(2月)",
+      "source": "bls"
+    },
+    {
+      "date": "2027-03-10",
+      "time": "00:00",
+      "name": "米JOLTS求人件数(1月)",
+      "source": "bls"
+    },
+    {
+      "date": "2027-03-10",
+      "time": "22:30",
+      "name": "米CPI 消費者物価(2月)",
+      "source": "bls"
+    },
+    {
+      "date": "2027-03-12",
+      "time": "22:30",
+      "name": "米PPI 生産者物価(2月)",
+      "source": "bls"
+    },
+    {
+      "date": "2027-03-16",
+      "time": "21:30",
+      "name": "米小売売上高(2月)",
+      "source": "census"
+    },
+    {
+      "date": "2027-03-18",
+      "time": null,
+      "name": "日銀 金融政策決定会合の結果",
+      "source": "boj"
+    },
+    {
+      "date": "2027-03-18",
+      "time": "03:00",
+      "name": "FOMC 政策金利の発表",
+      "source": "fed"
+    },
+    {
+      "date": "2027-03-30",
+      "time": "23:00",
+      "name": "米JOLTS求人件数(2月)",
+      "source": "bls"
+    },
+    {
+      "date": "2027-03-31",
+      "time": "21:30",
+      "name": "米PCE物価(2月)",
+      "source": "bea"
+    },
+    {
+      "date": "2027-03-31",
+      "time": "21:30",
+      "name": "GDP確報(10-12月期)",
+      "source": "bea"
+    }
+  ],
+  "seedChecked": "2026-12-17",
+  "fear": {
+    "score": 32,
+    "week": 24,
+    "month": 26,
+    "year": 38,
+    "at": "2026-12-17T23:59:00.000Z",
+    "previous": null,
+    "via": "financial-context"
+  },
+  "vix": null,
+  "status": {
+    "fear": {
+      "url": "https://production.dataviz.cnn.io/index/fearandgreed/graphdata/",
+      "checkedAt": "2026-12-18T02:27:14.396Z",
+      "ok": false
+    }
+  },
+  "speeches": {}
+}
