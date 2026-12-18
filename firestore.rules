@@ -5,7 +5,7 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid &&
         request.auth.token.email == 'REPLACE_WITH_OWNER_GOOGLE_EMAIL' &&
         request.auth.token.email_verified == true &&
-        request.auth.token.firebase.sign_in_provider == 'google.com';
+        request.auth.token.firebase.sign_in_provider == 'password';
     }
     match /memoUsers/{uid}/days/{day} {
       allow read: if owner(uid);

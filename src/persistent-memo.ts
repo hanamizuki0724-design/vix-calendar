@@ -50,7 +50,9 @@ export async function loadFirebaseMemo(config:MemoFirebaseConfig, ui:Ui, read:()
     module('firebase-app') as Promise<{initializeApp(config:MemoFirebaseConfig):App}>,
     module('firebase-auth') as Promise<{
       getAuth(app:App):Auth; setPersistence(auth:Auth,storage:object):Promise<void>; browserLocalPersistence:object;
-      GoogleAuthProvider:new()=>object; signInWithPopup(auth:Auth,provider:object):Promise<unknown>;
+      sendSignInLinkToEmail(auth:Auth,email:string,settings:{url:string;handleCodeInApp:true}):Promise<void>;
+      isSignInWithEmailLink(auth:Auth,url:string):boolean;
+      signInWithEmailLink(auth:Auth,email:string,url:string):Promise<unknown>;
       signOut(auth:Auth):Promise<void>; onAuthStateChanged(auth:Auth,fn:(user:User|null)=>void):()=>void
     }>,
     module('firebase-firestore') as Promise<{
@@ -109,12 +111,70 @@ export async function loadFirebaseMemo(config:MemoFirebaseConfig, ui:Ui, read:()
       if (current===remote) ui.status.textContent='同期を待っています。変更はこのブラウザーに保存されています。'
     } finally { running=false }
   }
+  const form=document.getElementById('memo-sync-email-form') as HTMLFormElement
+  const emailField=document.getElementById('memo-sync-email') as HTMLInputElement
+  const submit=document.getElementById('memo-sync-email-submit') as HTMLButtonElement
+  const emailKey='vix-memo-sign-in-email'
+  const link=window.location.href
+  let completing=authSdk.isSignInWithEmailLink(auth,link)
+  let nextSend=0
+  ui.connect.textContent='メールでメモを同期'
+
+  async function complete(email:string) {
+    submit.disabled=true
+    try {
+      await authSdk.signInWithEmailLink(auth,email,link)
+      completing=false
+      const clean=new URL(import.meta.env.BASE_URL,window.location.origin)
+      window.history.replaceState(null,'',clean)
+      try { localStorage.removeItem(emailKey) } catch { /* Sign-in is already complete. */ }
+      emailField.value=''
+      form.hidden=true
+    } catch {
+      ui.status.textContent='メールリンクまたはアドレスを確認してください。期限切れなら新しいリンクを送ってください。'
+      form.hidden=false
+    } finally { submit.disabled=false }
+  }
+
   ui.connect.onclick=()=>{
-    ui.connect.disabled=true
-    ui.status.textContent='同期に使うGoogleアカウントを選んでください。'
-    void authSdk.signInWithPopup(auth,new authSdk.GoogleAuthProvider()).catch(()=>{
-      ui.status.textContent='Googleに接続できませんでした。もう一度お試しください。'
-    }).finally(()=>{ui.connect.disabled=false})
+    if (completing) {
+      completing=false
+      window.history.replaceState(null,'',new URL(import.meta.env.BASE_URL,window.location.origin))
+      submit.textContent='ログインリンクを送る'
+      ui.connect.textContent='メールでメモを同期'
+    }
+    form.hidden=false
+    emailField.focus()
+  }
+  form.onsubmit=event=>{
+    event.preventDefault()
+    if (!form.reportValidity()) return
+    const email=emailField.value.trim()
+    if (completing) { void complete(email); return }
+    if (Date.now()<nextSend) {
+      ui.status.textContent='少し待ってから、もう一度お試しください。'
+      return
+    }
+    submit.disabled=true
+    nextSend=Date.now()+60_000
+    const url=new URL(import.meta.env.BASE_URL,window.location.origin).href
+    void authSdk.sendSignInLinkToEmail(auth,email,{url,handleCodeInApp:true}).then(()=>{
+      try { localStorage.setItem(emailKey,email) } catch { /* The recipient can enter it again. */ }
+      ui.status.textContent='ログインリンクを送りました。この端末でメールのリンクを開いてください。'
+      emailField.value=''
+      form.hidden=true
+    }).catch(()=>{
+      ui.status.textContent='メールリンクを送信できませんでした。時間をおいてお試しください。'
+    }).finally(()=>{submit.disabled=false})
+  }
+  if (completing) {
+    form.hidden=false
+    submit.textContent='このアドレスでログイン'
+    ui.connect.textContent='新しいログインリンクを送る'
+    ui.connect.hidden=false
+    let saved:string|null=null
+    try { saved=localStorage.getItem(emailKey) } catch { /* Ask on the form instead. */ }
+    if (saved) void complete(saved)
   }
   ui.disconnect.onclick=()=>{ void authSdk.signOut(auth).catch(()=>{
     ui.status.textContent='同期を停止できませんでした。もう一度お試しください。'
@@ -125,12 +185,13 @@ export async function loadFirebaseMemo(config:MemoFirebaseConfig, ui:Ui, read:()
     current=undefined
     const uid=user?.uid
     const allowed=Boolean(uid && (!read().account?.startsWith('firebase:') || read().account==='firebase:' + uid))
+    if (allowed) form.hidden=true
     ui.connect.hidden=allowed
     ui.disconnect.hidden=!allowed
     if (!uid || !allowed) {
       ui.status.textContent=user
-        ? 'カレンダーの所有者のGoogleアカウントで接続してください。'
-        : '初回だけGoogleで接続すると、次回から自動で同期します。'
+        ? 'カレンダーの所有者のメールアドレスで接続してください。'
+        : completing ? 'リンクを受け取ったメールアドレスを入力してください。' : '初回だけメールで接続すると、次回から自動で同期します。'
       if (user) void authSdk.signOut(auth).catch(()=>{})
       return
     }

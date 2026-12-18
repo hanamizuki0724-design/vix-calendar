@@ -177,8 +177,9 @@ test('保存したログインからページ再読込時に同期を自動で�
       'export const getAuth=()=>({});',
       'export const browserLocalPersistence={};',
       'export const setPersistence=async()=>{};',
-      'export class GoogleAuthProvider {}',
-      'export const signInWithPopup=async()=>{localStorage.setItem("mock-signed-in","yes");listener({uid:"test-owner"});};',
+      'export const isSignInWithEmailLink=(_auth,url)=>url.includes("mode=signIn");',
+      'export const sendSignInLinkToEmail=async()=>{};',
+      'export const signInWithEmailLink=async()=>{localStorage.setItem("mock-signed-in","yes");listener({uid:"test-owner"});};',
       'export const signOut=async()=>{localStorage.removeItem("mock-signed-in");listener(null);};',
       'export const onAuthStateChanged=(_auth,callback)=>{listener=callback;queueMicrotask(()=>callback(localStorage.getItem("mock-signed-in")?{uid:"test-owner"}:null));return ()=>{};};',
     ].join(''),
@@ -194,8 +195,12 @@ test('保存したログインからページ再読込時に同期を自動で�
     body:sdk[new URL(route.request().url()).pathname.split('/').at(-1)!] ?? '',
   }))
   await page.reload()
-  const connect=page.getByRole('button',{name:'Googleでメモを同期',exact:true})
+  const connect=page.getByRole('button',{name:'メールでメモを同期',exact:true})
   await connect.click()
+  await page.getByLabel('同期に使うメールアドレス').fill('owner@example.test')
+  await page.getByRole('button',{name:'ログインリンクを送る'}).click()
+  await expect(page.locator('#memo-sync-status')).toContainText('ログインリンクを送りました')
+  await page.goto('/?mode=signIn&oobCode=mock')
   await expect(page.getByRole('textbox',{name:'この日のメモ'})).toHaveValue('同期済みのメモ')
   await page.reload()
   await expect(page.locator('#memo-sync-status')).toContainText('同期しました')

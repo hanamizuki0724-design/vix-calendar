@@ -40,6 +40,13 @@
             <button id="memo-sync-connect" type="button" hidden>Googleでメモを同期</button>
             <button id="memo-sync-disconnect" type="button" hidden>メモの同期を停止</button>
           </div>
+          <form id="memo-sync-email-form" hidden>
+            <label for="memo-sync-email">同期に使うメールアドレス</label>
+            <div class="actions">
+              <input id="memo-sync-email" type="email" autocomplete="email" maxlength="254" required>
+              <button id="memo-sync-email-submit" type="submit">ログインリンクを送る</button>
+            </div>
+          </form>
           <p id="memo-sync-status" role="status" class="footnote"></p>
           <div class="actions">
             <button id="export" type="button">メモを書き出す</button>
