@@ -1,7 +1,7 @@
 import { validDate } from './domain.ts'
 
 export type Notes = Record<string, string>
-type Revision = { day: string; text: string | null; stamp: number; id: string }
+export type Revision = { day: string; text: string | null; stamp: number; id: string }
 export type MemoState = {
   version: 2
   account: string | null
@@ -16,7 +16,7 @@ export function validatedNotes(raw: unknown): Notes {
     !validDate(day) || typeof value !== 'string' || !value.trim() || value.length > 5000)) throw Error()
   return Object.fromEntries(entries)
 }
-function isRevision(raw: unknown): raw is Revision {
+export function isRevision(raw: unknown): raw is Revision {
   if (!raw || typeof raw !== 'object') return false
   const r = raw as Partial<Revision>
   return validDate(r.day) && typeof r.id === 'string' && /^[\w-]{1,80}$/.test(r.id) &&
@@ -52,18 +52,23 @@ export function editNotes(state: MemoState, notes: Notes, now = Date.now(), crea
   }
   return {...state,revisions,pending:[...pending]}
 }
-export function mergeBatch(state: MemoState, incoming: Revision[], file: string) {
+export function compareRevisions(a:Revision,b:Revision) {
+  if (a.stamp !== b.stamp) return a.stamp > b.stamp ? 1 : -1
+  if (a.id !== b.id) return a.id > b.id ? 1 : -1
+  const first=a.text ?? '', second=b.text ?? ''
+  return first === second ? 0 : first > second ? 1 : -1
+}
+export function mergeBatch(state: MemoState, incoming: Revision[], file?: string) {
   const revisions = {...state.revisions}
   const pending = new Set(state.pending)
   for (const revision of incoming) {
     const local = revisions[revision.day]
-    if (!local || revision.stamp > local.stamp || revision.stamp === local.stamp &&
-      (revision.id > local.id || revision.id === local.id && (revision.text ?? '') > (local.text ?? ''))) {
+    if (!local || compareRevisions(revision,local)>0) {
       revisions[revision.day] = revision
       pending.delete(revision.day)
     }
   }
-  return {...state,revisions,pending:[...pending],seen:[...new Set([...state.seen,file])]}
+  return {...state,revisions,pending:[...pending],seen:file === undefined ? state.seen : [...new Set([...state.seen,file])]}
 }
 
 export const driveScope = 'https://www.googleapis.com/auth/drive.appdata'

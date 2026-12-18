@@ -106,3 +106,15 @@ pnpm build
 ## 利用者が行う作業
 
 GitHubリポジトリへの登録、Pagesの有効化、公開後の動作確認を行います。通知を希望する場合だけ、LINE公式アカウントで利用できる値をGitHubのSecretsに登録し、送信先と月間通数を確認して `LINE_ENABLED` を有効にします。要約を希望する場合は、利用するOpenAIのモデルと料金を確認して設定します。
+
+### 開き直したときの自動同期
+
+Firebaseの無料Sparkプランで、標準のFirestoreデータベース1個とGoogleログインを使います。有料のBlazeプラン、請求先、Analyticsは不要です。
+
+1. Firebase ConsoleでSparkのプロジェクトを選択し、ウェブアプリを追加します。AuthenticationでGoogleを有効にし、「承認済みドメイン」にGitHub Pagesのホスト名を追加します。
+2. Firestoreを作成します。標準のデータベースを使い、最初は本番モードで全アクセスを拒否します。
+3. `firestore.rules` の `REPLACE_WITH_OWNER_GOOGLE_EMAIL` を所有者のGoogleメールアドレスで置き換え、Firestoreの「ルール」から公開します。メールアドレスを含むルールはGitHubへコミットしません。所有者以外のアクセスは拒否されます。
+4. `public/data/memo-sync.json` の `firebase` にウェブ設定の `apiKey`、`authDomain`、`projectId`、`appId` を登録して公開します。公開用のウェブ設定だけを使います。設定が揃うまでは既存のDrive方式で動作します。
+5. 移行前にPCのDrive同期を完了し、念のため「メモを書き出す」で控えを取ります。新方式で同じPCを最初に接続するとブラウザーに保存済みのメモと削除が取り込まれます。その後スマホも初回だけ同じアカウントで接続します。
+
+初回認証のあとは、同じブラウザーでページを開き直しても自動で接続します。同期を停止した場合、ブラウザーの保存データを消した場合、またはGoogle側でログインを無効にした場合は再接続が必要です。[Firebaseのログイン保持](https://firebase.google.com/docs/auth/web/auth-state-persistence)・[Firestoreの無料枠](https://firebase.google.com/docs/firestore/quotas)

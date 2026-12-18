@@ -165,3 +165,40 @@ test('逆行の期間を月またぎで表示し、選んだ日に全期間が�
   await day('2027-03-03').click()
   await expect(page.locator('#day-events')).toContainText(/水星逆行.*2027年2月10日.*2027年3月3日.*日本時間/)
 })
+
+test('保存したログインからページ再読込時に同期を自動で再開する', async ({page}) => {
+  await page.route('**/data/memo-sync.json', route=>route.fulfill({json:{firebase:{
+    apiKey:'test-key',projectId:'memo-test',authDomain:'memo-test.firebaseapp.com',appId:'1:123:web:deadbeef',
+  }}}))
+  const sdk:Record<string,string>={
+    'firebase-app.js':'export const initializeApp=()=>({});',
+    'firebase-auth.js':[
+      'let listener;',
+      'export const getAuth=()=>({});',
+      'export const browserLocalPersistence={};',
+      'export const setPersistence=async()=>{};',
+      'export class GoogleAuthProvider {}',
+      'export const signInWithPopup=async()=>{localStorage.setItem("mock-signed-in","yes");listener({uid:"test-owner"});};',
+      'export const signOut=async()=>{localStorage.removeItem("mock-signed-in");listener(null);};',
+      'export const onAuthStateChanged=(_auth,callback)=>{listener=callback;queueMicrotask(()=>callback(localStorage.getItem("mock-signed-in")?{uid:"test-owner"}:null));return ()=>{};};',
+    ].join(''),
+    'firebase-firestore.js':[
+      'export const getFirestore=()=>({});',
+      'export const collection=()=>({});',
+      'export const onSnapshot=(_ref,_options,callback)=>{queueMicrotask(()=>callback({metadata:{fromCache:false,hasPendingWrites:false},docs:[{id:"2026-12-17",data:()=>({day:"2026-12-17",text:"同期済みのメモ",stamp:10,id:"remote"})}]}));return ()=>{};};',
+    ].join(''),
+  }
+  await page.route('https://www.gstatic.com/firebasejs/**',route=>route.fulfill({
+    contentType:'text/javascript',
+    headers:{'access-control-allow-origin':'*'},
+    body:sdk[new URL(route.request().url()).pathname.split('/').at(-1)!] ?? '',
+  }))
+  await page.reload()
+  const connect=page.getByRole('button',{name:'Googleでメモを同期',exact:true})
+  await connect.click()
+  await expect(page.getByRole('textbox',{name:'この日のメモ'})).toHaveValue('同期済みのメモ')
+  await page.reload()
+  await expect(page.locator('#memo-sync-status')).toContainText('同期しました')
+  await expect(page.getByRole('textbox',{name:'この日のメモ'})).toHaveValue('同期済みのメモ')
+  await expect(connect).toBeHidden()
+})

@@ -1,3 +1,4 @@
+import { firebaseConfig, loadFirebaseMemo } from './persistent-memo.ts'
 import { DriveFailure, driveScope, privateDrive, syncNotes } from './memo-sync.ts'
 import type { MemoState } from './memo-sync.ts'
 
@@ -15,6 +16,7 @@ export function setupMemoConnection(read: () => MemoState, update: (fn: (state: 
   const status = document.getElementById('memo-sync-status')!
   let connection: {drive:ReturnType<typeof privateDrive>;expires:number} | undefined
   let running = false
+  let persistentRefresh: (()=>Promise<void>) | undefined
   function disconnected(message: string) {
     connection = undefined
     button.hidden = false
@@ -23,6 +25,7 @@ export function setupMemoConnection(read: () => MemoState, update: (fn: (state: 
     status.textContent = message
   }
   async function refresh() {
+    if (persistentRefresh) return persistentRefresh()
     const selected = connection
     if (!selected || running) return
     if (Date.now() >= selected.expires) {
@@ -52,7 +55,12 @@ export function setupMemoConnection(read: () => MemoState, update: (fn: (state: 
     try {
       const response = await fetch(import.meta.env.BASE_URL + 'data/memo-sync.json')
       if (!response.ok) throw Error()
-      const {googleClientId} = await response.json() as {googleClientId?:string|null}
+      const {googleClientId,firebase} = await response.json() as {googleClientId?:string|null;firebase?:unknown}
+      const config=firebaseConfig(firebase)
+      if (config) {
+        persistentRefresh=await loadFirebaseMemo(config,{connect:button,disconnect,status},read,update)
+        return
+      }
       if (typeof googleClientId !== 'string' || !/^[-\w]+\.apps\.googleusercontent\.com$/.test(googleClientId)) {
         status.textContent = '端末間の同期は準備中です。メモはこのブラウザーに保存されます。'
         return
