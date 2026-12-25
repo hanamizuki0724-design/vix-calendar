@@ -225,20 +225,21 @@
   ],
   "seedChecked": "2026-12-17",
   "fear": {
-    "score": 32,
-    "week": 24,
-    "month": 26,
-    "year": 38,
-    "at": "2026-12-17T23:59:00.000Z",
-    "previous": null,
-    "via": "financial-context"
+    "score": 54.2857142857143,
+    "at": "2026-12-24T23:59:55.000Z",
+    "via": "financial-context",
+    "previous": 49,
+    "week": 37,
+    "month": 11,
+    "year": 58
   },
   "vix": null,
   "status": {
     "fear": {
-      "url": "https://production.dataviz.cnn.io/index/fearandgreed/graphdata/",
-      "checkedAt": "2026-12-18T02:27:14.396Z",
-      "ok": false
+      "url": "https://fcontext.com/en/fear-and-greed",
+      "checkedAt": "2026-12-25T23:41:29.382Z",
+      "succeededAt": "2026-12-25T23:41:29.382Z",
+      "ok": true
     }
   },
   "speeches": {}
