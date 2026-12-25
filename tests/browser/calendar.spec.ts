@@ -125,13 +125,22 @@ test('満月と新月がカレンダーに表示され、日本時間の時刻�
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
 })
 
-test('収録したFear & Greedの値、過去の比較値と確認先が見える', async ({page}) => {
-  await page.clock.setFixedTime(new Date('2026-12-18T03:00:00Z'))
+test('Fear & Greedをスマホ幅で表示し、開いたまま自動更新する', async ({page}) => {
+  await page.setViewportSize({width:360,height:850})
+  await page.clock.install({time:new Date('2026-12-18T03:00:00Z')})
+  let score = 32
+  await page.route('**/data/snapshot.json', route => route.fulfill({json:{
+    seedChecked:'2026-12-17',status:{},speeches:{},events:[],vix:null,
+    fear:{score,week:24,month:26,year:38,previous:null,at:'2026-12-17T23:59:00Z',via:'financial-context'},
+  }}))
   await page.reload()
   await expect(page.getByRole('meter')).toHaveAttribute('aria-valuenow','32')
   await expect(page.locator('#market')).toContainText('1週間前 24 ／ 1か月前 26 ／ 1年前 38')
   await expect(page.locator('#market')).toContainText('2026-12-18 08:59')
   await expect(page.getByRole('link',{name:'Financial Context'})).toHaveAttribute('href','https://fcontext.com/en/fear-and-greed')
+  score = 45
+  await page.clock.fastForward(15 * 60_000)
+  await expect(page.getByRole('meter')).toHaveAttribute('aria-valuenow','45')
 })
 
 test('月のマークは日付の枠の右下に収まる', async ({page}) => {

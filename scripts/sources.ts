@@ -4,6 +4,7 @@ import type { Close, Event, Fear, Speech } from '../src/domain.ts'
 
 export const urls = {
   fear: 'https://production.dataviz.cnn.io/index/fearandgreed/graphdata/',
+  fearReference: 'https://fcontext.com/en/fear-and-greed',
   cboe: 'https://cdn-api.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv',
   fred: 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS',
   bls: 'https://www.bls.gov/schedule/news_release/bls.ics',
@@ -28,15 +29,35 @@ const obj = (value: unknown): Record<string, unknown> => {
   requireValue(value && typeof value === 'object' && !Array.isArray(value))
   return value as Record<string, unknown>
 }
+function fearScore(value: unknown) {
+  requireValue(typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100)
+  return value
+}
 export function parseFear(body: string): Omit<Fear, 'previous'> {
   const index = obj(obj(JSON.parse(body)).fear_and_greed)
-  const score = (key: string) => {
-    const value = index[key]
-    requireValue(typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100)
-    return value
-  }
-  return { score: score('score'), week: score('previous_1_week'), month: score('previous_1_month'),
-    year: score('previous_1_year'), at: stamp(index.timestamp) }
+  return { score: fearScore(index.score), week: fearScore(index.previous_1_week),
+    month: fearScore(index.previous_1_month), year: fearScore(index.previous_1_year), at: stamp(index.timestamp) }
+}
+export function parseFearReference(body: string): Fear {
+  // Read the public page's serialized data without running its scripts.
+  const payload = [...body.matchAll(/<script>self\.__next_f\.push\(([^<]*?)\)<\/script>/g)]
+    .map(([, entry]) => JSON.parse(entry) as [number, unknown])
+    .filter(([type, value]) => type === 1 && typeof value === 'string')
+    .map(([, value]) => value).join('')
+  const row = payload.split('\n').find(line => /^[\da-f]+:\[/.test(line) &&
+    line.includes('"snapshot":{"name":"Fear and Greed Index"'))
+  requireValue(row)
+  const [, , , props] = JSON.parse(row.slice(row.indexOf(':') + 1)) as unknown[]
+  const snapshot = obj(obj(props).snapshot)
+  const current = obj(snapshot.current)
+  requireValue(snapshot.source === 'CNN' && Array.isArray(snapshot.comparisons))
+  const comparisons = new Map(snapshot.comparisons.map(value => {
+    const item = obj(value)
+    return [item.label, item.score]
+  }))
+  return {score: fearScore(current.rawScore), at: stamp(current.timestamp), via: 'financial-context',
+    previous: fearScore(comparisons.get('Previous close')), week: fearScore(comparisons.get('1 week ago')),
+    month: fearScore(comparisons.get('1 month ago')), year: fearScore(comparisons.get('1 year ago'))}
 }
 export function parseClose(body: string, fred: boolean): Close {
   const [header, ...rows] = body.trim().replace(/^\uFEFF/, '').split(/\r?\n/)

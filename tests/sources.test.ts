@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Data, Event } from '../src/domain.ts'
 import { calendars, parseClose, parseFear, parseSpeeches, urls } from '../scripts/sources.ts'
 import { createReader, robotsPolicy } from '../scripts/network.ts'
-import { mergeEvents, updateCalendar, updateMarket } from '../scripts/update.ts'
+import { mergeEvents, updateCalendar, updateFear, updateMarket } from '../scripts/update.ts'
 
 const fixture = (name: string) => readFileSync(new URL('./fixtures/' + name, import.meta.url), 'utf8')
 const now = new Date('2026-12-16T21:47:00Z')
@@ -86,4 +86,30 @@ it('同じ米国日付のCNN配信値で、第三者が掲載した初期値を�
   await updateMarket(data,get,new Date('2026-12-17T09:00:00Z'))
   expect(data.fear).toMatchObject({score:45.5,previous:32})
   expect(data.fear?.via).toBeUndefined()
+})
+
+it('CNN取得失敗時に公開参照先を使い、古い値や形式変更で保存値を戻さない', async () => {
+  const data = start()
+  const published = {
+    name:'Fear and Greed Index', source:'CNN', current:{rawScore:54.28,timestamp:'2026-12-16T20:12:00Z'},
+    comparisons:[{label:'Previous close',score:49},{label:'1 week ago',score:37},
+      {label:'1 month ago',score:11},{label:'1 year ago',score:58}],
+  }
+  const page = (snapshot: typeof published) => {
+    const row = '2f:' + JSON.stringify(['$','$L42',null,{snapshot}]) + '\n'
+    return '<script>self.__next_f.push(' + JSON.stringify([1,row]) + ')</script>'
+  }
+  const get = (html: string) => async (url: string) => {
+    if (url === urls.fearReference) return html
+    throw Error('offline')
+  }
+  await updateFear(data,get(page(published)),now)
+  expect(data.fear).toEqual({score:54.28,week:37,month:11,year:58,previous:49,
+    at:'2026-12-16T20:12:00.000Z',via:'financial-context'})
+  expect(data.status.fear).toMatchObject({url:urls.fearReference,ok:true})
+  await updateFear(data,get(page({...published,current:{...published.current,timestamp:'2026-12-15T20:12:00Z'}})),now)
+  expect(data.fear?.at).toBe('2026-12-16T20:12:00.000Z')
+  expect(data.status.fear.ok).toBe(false)
+  await updateFear(data,get('<html>format replaced</html>'),now)
+  expect(data.fear?.score).toBe(54.28)
 })

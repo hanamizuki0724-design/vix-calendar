@@ -1,7 +1,7 @@
 import { pathToFileURL } from 'node:url'
 import { local, moveDay, NY } from '../src/domain.ts'
 import type { Data, Event, Speech, Status } from '../src/domain.ts'
-import { calendars, parseClose, parseFear, parseSpeechArticle, parseSpeeches, urls } from './sources.ts'
+import { calendars, parseClose, parseFear, parseFearReference, parseSpeechArticle, parseSpeeches, urls } from './sources.ts'
 import { createReader } from './network.ts'
 import { checkWarning, lineCredentials, morning, redact, reserve, safeLog, speechMessage, summarize } from './notifications.ts'
 import type { Ledger, Message } from './notifications.ts'
@@ -52,17 +52,36 @@ async function attempt(status: StatusMap, key: string, url: string, now: Date, a
   }
 }
 
+export async function updateFear(data: Data, get: Reader, now: Date) {
+  const prior = data.fear
+  const oldStatus = data.status.fear
+  const validTime = (at: string) => {
+    if (Date.parse(at) > +now + 60_000) throw Error('時刻が範囲外')
+  }
+  const direct = await attempt(data.status, 'fear', urls.fear, now, async () => {
+    const next = parseFear(await get(urls.fear))
+    validTime(next.at)
+    // The original reference value only had minute precision.
+    const older = prior?.via && prior.previous === null
+      ? local(new Date(next.at), NY).date < local(new Date(prior.at), NY).date
+      : prior && Date.parse(next.at) < Date.parse(prior.at)
+    if (older) throw Error('時刻が範囲外')
+    data.fear = {...next, previous:prior?.at === next.at ? prior.previous : prior?.score ?? null}
+  })
+  if (!direct) await attempt(data.status, 'fear', urls.fearReference, now, async () => {
+    const next = parseFearReference(await get(urls.fearReference))
+    validTime(next.at)
+    if (prior && (Date.parse(next.at) < Date.parse(prior.at) || Date.parse(next.at) === Date.parse(prior.at) && !prior.via))
+      throw Error('時刻が範囲外')
+    data.fear = next
+  })
+  if (oldStatus?.ok === data.status.fear.ok && oldStatus?.url === data.status.fear.url &&
+      JSON.stringify(prior) === JSON.stringify(data.fear)) data.status.fear = oldStatus
+}
+
 export async function updateMarket(data: Data, get: Reader, now: Date) {
   const date = local(now).date
-  await attempt(data.status, 'fear', urls.fear, now, async () => {
-    const next = parseFear(await get(urls.fear))
-    const prior = data.fear
-    const older = prior?.via
-      ? local(new Date(next.at), NY).date < local(new Date(prior.at), NY).date
-      : prior && next.at < prior.at
-    if (Date.parse(next.at) > +now + 60_000 || older) throw Error('時刻が範囲外')
-    data.fear = {...next, previous:data.fear?.at === next.at ? data.fear.previous : data.fear?.score ?? null}
-  })
+  await updateFear(data,get,now)
   const close = async (url: string, fred: boolean) => {
     const candidate = parseClose(await get(url), fred)
     if (candidate.date > date || data.vix && candidate.date < data.vix.date) throw Error('取引日が範囲外')
@@ -119,8 +138,13 @@ async function updateSpeeches(state: Feeds, get: Reader, now: Date) {
 }
 
 export async function main(mode: string, now = new Date(), get = createReader(), env = process.env) {
-  if (!['market','calendar','speeches','all'].includes(mode)) throw Error('market、calendar、speeches、all のいずれかを指定してください')
+  if (!['fear','market','calendar','speeches','all'].includes(mode)) throw Error('fear、market、calendar、speeches、all のいずれかを指定してください')
   const data = await read<Data>(snapshotPath)
+  if (mode === 'fear') {
+    await updateFear(data,get,now)
+    await write(snapshotPath,data)
+    return
+  }
   const ledger = await read<Ledger>(linePath)
   const feeds = await read<Feeds>(feedPath)
   const messages: Message[] = []

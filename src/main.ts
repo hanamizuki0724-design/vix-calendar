@@ -257,8 +257,8 @@ function renderMarket() {
   }
   root.append(citation)
   if (data?.status.fear?.ok === false) root.append(el('p', fear
-    ? 'CNNからの直接取得に失敗したため、保存済みの値を表示しています。'
-    : 'CNNからの直接取得に失敗しました。', 'footnote'))
+    ? '最新値の取得に失敗したため、保存済みの値を表示しています。'
+    : '最新値の取得に失敗しました。', 'footnote'))
   const vix = data?.vix
   root.append(el('p', vix ? 'VIXの直近終値　' + vix.close.toFixed(2) + '（米国市場 ' + vix.date + '）' : 'VIXの直近終値　未取得', 'close'))
   if (data?.status.vix?.ok === false || vix && days(vix.date, today) >= 5)
@@ -370,16 +370,27 @@ get('filters').onclick = event => {
 }
 get('show-all').onclick = () => { expanded = !expanded; renderEvents() }
 
-async function load() {
+let loadingSnapshot = false
+async function load(marketOnly = false) {
+  if (loadingSnapshot) return
+  loadingSnapshot = true
   try {
-    const response = await fetch(import.meta.env.BASE_URL + 'data/snapshot.json')
+    const response = await fetch(import.meta.env.BASE_URL + 'data/snapshot.json', {cache:'no-cache'})
     if (!response.ok) throw Error()
+    const hadData = Boolean(data)
     data = await response.json() as Data
-  } catch { data = undefined }
-  render()
+    if (marketOnly && hadData) renderMarket()
+    else render()
+  } catch { /* Keep the last successfully loaded data. */ }
+  finally { loadingSnapshot = false }
 }
 render()
 void load()
+function refreshVisibleMarket() {
+  if (document.visibilityState === 'visible') void load(true)
+}
+document.addEventListener('visibilitychange', refreshVisibleMarket)
+setInterval(refreshVisibleMarket, 15 * 60_000)
 setInterval(() => {
   now = new Date()
   const date = local(now).date

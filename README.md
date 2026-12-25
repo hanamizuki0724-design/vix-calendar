@@ -88,7 +88,7 @@ pnpm build
 ## 取得先の確認状況
 
 - Cboe VIX終値は `robots.txt` がHTTP 403を返したため、この実行環境では取得を見送りました。代替のFREDではCSVの取得と終値の抽出を確認しました。[Cboe CSV](https://cdn-api.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv)・[FRED VIXCLS](https://fred.stlouisfed.org/series/VIXCLS)
-- CNNの配信用URLは、この実行環境で正常なJSONを取得できませんでした。非公式の配信先で、停止時は前回値を残します。初期値には Financial Context に掲載された CNN の値（2026年12月18日 08:59 日本時間の更新表示）を収録しました。画面に確認先を表示し、次回CNNから取得できた際に値を更新します。[CNNの公開画面](https://www.cnn.com/markets/fear-and-greed)・[Financial Contextの掲載ページ](https://fcontext.com/en/fear-and-greed)
+- Fear & Greed は GitHub Actions が毎時23分に確認します。CNNの配信先から取得できない場合は、Financial Contextの公開ページに掲載されたCNNの値と時刻を使用します。両方から取得できない場合は保存済みの値と時刻を表示します。カレンダーは開いたとき、表示に戻ったとき、表示中は15分ごとに公開データを確認します。[CNNの公開画面](https://www.cnn.com/markets/fear-and-greed)・[Financial Contextの掲載ページ](https://fcontext.com/en/fear-and-greed)
 - BLS、BEA、FRB、日本銀行、米国勢調査局では、この実行環境で取得したデータを使い、日程の抽出を確認しました。BLSの確認時点のフィードには2027年分がありませんでした。BEAは年をまたぐときに翌年の日程も確認します。[BLS](https://www.bls.gov/schedule/news_release/bls.ics)・[BEA](https://www.bea.gov/news/schedule)・[FRB](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm)・[日本銀行](https://www.boj.or.jp/mopo/mpmsche_minu/index.htm)・[米国勢調査局](https://www.census.gov/economic-indicators/calendar-listview.html)
 - ISMの自動取得はこの実行環境でログイン画面へ転送されたため見送りました。見本で抽出を検証し、取得失敗時には予定を保持して確認が必要と表示します。[ISM発表日程](https://www.ismworld.org/supply-management-news-and-reports/reports/rob-report-calendar)
 - FRBと日本銀行の発言RSSは、取得と対象の抽出を確認しました。LINEとOpenAIの本番接続、GitHub上のスケジュール実行と公開は、アカウントの設定後に確認できます。[FRBのRSS](https://www.federalreserve.gov/feeds/speeches.xml)・[日本銀行のRSS](https://www.boj.or.jp/rss/whatsnew.xml)
