@@ -225,8 +225,8 @@
   ],
   "seedChecked": "2026-12-17",
   "fear": {
-    "score": 52.3142857142857,
-    "at": "2026-12-28T20:57:23.000Z",
+    "score": 52.2857142857143,
+    "at": "2026-12-28T21:42:35.000Z",
     "via": "financial-context",
     "previous": 54,
     "week": 43,
@@ -237,8 +237,8 @@
   "status": {
     "fear": {
       "url": "https://fcontext.com/en/fear-and-greed",
-      "checkedAt": "2026-12-28T21:01:51.737Z",
-      "succeededAt": "2026-12-28T21:01:51.737Z",
+      "checkedAt": "2026-12-28T21:58:44.615Z",
+      "succeededAt": "2026-12-28T21:58:44.615Z",
       "ok": true
     }
   },
